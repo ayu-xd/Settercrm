@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+state.json
+state.tmp
+instagram-inbox.sqlite3
+instagram-inbox.sqlite3-shm
+instagram-inbox.sqlite3-wal
+instagram-inbox.sqlite3-journal
+.instagram-unified-token.json
+.instagram-unified-token.json.tmp
+__pycache__/
+*.py[cod]
+.venv/
+.tools/
+.vercel/

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instagram Setter · Architecture</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 system-ui,sans-serif;background:#101214;color:#e9edf0}body{max-width:980px;margin:48px auto;padding:0 22px}h1,h2{line-height:1.2}h1{font-size:2.2rem}h2{margin-top:2.2rem;color:#9ec8ff}p,li{color:#c6cbd1}.flow{display:grid;gap:12px;margin:28px 0}.step{padding:16px 18px;border:1px solid #343a40;border-radius:12px;background:#181c20}.step b{color:#fff}.step small{display:block;color:#aab2bb;margin-top:4px}.tag{color:#9edab1}code{color:#d0b7ff}a{color:#9ec8ff}</style>
+<body><h1>Instagram Setter architecture</h1>
+<p>This folder uses the setter's stage prompts and objection rules in one Groq call per inbound. Live Instagram delivery is opt-in; default mode is practice/receive-only.</p>
+<div class="flow">
+<div class="step"><b>1. Meta webhook</b><small>Verify HMAC signature against raw body; iterate every entry/message; ignore echoes; dedupe by Meta message ID.</small></div>
+<div class="step"><b>2. Durable event inbox</b><small>SQLite in local single-process mode. A production deployment needs a shared database/queue, lease recovery, retention, and an HTTPS endpoint.</small></div>
+<div class="step"><b>3. Conversation state</b><small>Load the whole chronological thread, manual A0 transcript, saved stage, sent-media ledger, and configured links.</small></div>
+<div class="step"><b>4. One setter model call</b><small>One selected stage department + shared rules + objection overlay + full thread. No separate per-turn classifier. Approved exact scripts can be selected and substituted by code.</small></div>
+<div class="step"><b>5. Explicit delivery actions</b><small>Send text, configured VSL video, or calendar link through the selected Instagram Login or Page-linked API adapter. Record Meta message IDs; do not claim success without provider confirmation.</small></div>
+<div class="step"><b>6. Safety and ownership</b><small>Mark seen/typing around processing, gate responses to a conservative 24-hour window, pause for human review on missing assets/uncertain delivery, and never claim a calendar booking without confirmation.</small></div>
+</div>
+<h2>What is still a local development boundary</h2>
+<ul><li>Worker and conversation state are single-process/local. Do not deploy this queue as-is to Vercel or multiple workers.</li><li>Calendar is currently a configured booking link; no booking provider API/webhook or follow-up scheduler is connected.</li><li>Media-only inbound events are recorded by type but the model does not inspect video/audio content.</li><li>To test live, explicitly set <code>IG_AUTOREPLY_ENABLED=1</code> with valid account, app, webhook, A0 transcript, and asset settings. Keep it off until the Meta app is configured and a human handoff path is ready.</li></ul>
+<p><a href="/">Return to practice chat</a></p></body></html>
